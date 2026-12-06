@@ -1,0 +1,110 @@
+rules_version = '2';
+
+// ZYNOR HUMANIZE v1.0.0 — Zero-Trust Cloud Firestore Security Rules
+// All sensitive mutations, secret storage, role assignments, usage accounting,
+// and audit logs are strictly enforced through the verified Express backend (Admin SDK).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    // 1. User profiles — users can read only their own profile; cannot escalate role or status
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if false; // Created via verified backend /auth/register-profile
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status', 'uid', 'createdAt']);
+      allow delete: if false; // Full purge handled server-side to wipe secrets & sub-records
+    }
+
+    // 2. User Security (TOTP secrets, recovery code hashes, lockouts) — STRICTLY SERVER-ONLY
+    match /user_security/{uid} {
+      allow read, write: if false;
+    }
+
+    // 3. API Connections Metadata — owner read-only (masked keys only), server writes only
+    match /api_connections/{connectionId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 4. Encrypted API Connection Secrets Vault — STRICTLY SERVER-ONLY (never client or admin readable)
+    match /api_connection_secrets/{connectionId} {
+      allow read, write: if false;
+    }
+
+    // 5. Provider Preferences (Free-Only Mode, Paid Consent, Failover)
+    match /provider_preferences/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false; // Validated & consent-audited server-side
+    }
+
+    // 6. Model Preferences
+    match /model_preferences/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // 7. User Writing Documents — strict owner isolation
+    match /documents/{docId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false; // CRUD via authenticated backend with size limits & ownership validation
+    }
+
+    // 8. Usage Records — immutable server-written telemetry
+    match /usage_records/{recordId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 9. Routing & Failover History — immutable server-written telemetry
+    match /routing_history/{historyId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 10. Subscriptions — no client-side tier/credit manipulation
+    match /subscriptions/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // 11. Notifications
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 12. System Settings (public legal/announcements read via API; server writes only)
+    match /system_settings/{settingId} {
+      allow read: if settingId == 'public';
+      allow write: if false;
+    }
+
+    // 13. Admin Audit Logs — STRICTLY SERVER-ONLY
+    match /admin_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    // 14. Security Events — STRICTLY SERVER-ONLY
+    match /security_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

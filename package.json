@@ -1,0 +1,17 @@
+{
+  "name": "zynor-humanize",
+  "version": "1.0.0",
+  "description": "ZYNOR HUMANIZE — Commercial-grade BYOK AI Writing Improvement SaaS Platform by ZYNOR TECH",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix frontend install && npm --prefix backend install",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "bootstrap:admin": "npm --prefix backend run bootstrap:admin"
+  }
+}

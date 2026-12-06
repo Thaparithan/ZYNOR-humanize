@@ -1,0 +1,36 @@
+/* ZYNOR HUMANIZE v1.0.0 — Official Design System Tokens */
+
+:root,
+[data-theme='dark'] {
+  --bg-primary: #09090D;
+  --bg-secondary: #111019;
+  --bg-card: #171323;
+  --bg-elevated: #211A30;
+  --brand-primary: #8B5CF6;
+  --brand-secondary: #A78BFA;
+  --brand-accent: #C4B5FD;
+  --text-main: #F8F7FC;
+  --text-secondary: #A5A1B2;
+  --border-color: #30283E;
+  --status-success: #22C55E;
+  --status-warning: #F59E0B;
+  --status-error: #EF4444;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg-primary: #F8F7FC;
+  --bg-secondary: #EFEBF8;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F3EFFB;
+  --brand-primary: #7C3AED;
+  --brand-secondary: #8B5CF6;
+  --brand-accent: #6D28D9;
+  --text-main: #13111C;
+  --text-secondary: #5B5470;
+  --border-color: #DCD4EE;
+  --status-success: #16A34A;
+  --status-warning: #D97706;
+  --status-error: #DC2626;
+  color-scheme: light;
+}

@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "your-zynor-dev-project-id",
+    "development": "your-zynor-dev-project-id",
+    "production": "your-zynor-prod-project-id"
+  }
+}
